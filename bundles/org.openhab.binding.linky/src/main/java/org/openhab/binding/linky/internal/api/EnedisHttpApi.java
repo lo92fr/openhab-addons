@@ -18,6 +18,7 @@ import java.net.URI;
 import java.time.Instant;
 import java.time.LocalDate;
 import java.util.Arrays;
+import java.util.Collection;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Objects;
@@ -41,14 +42,11 @@ import org.eclipse.jetty.util.Fields;
 import org.openhab.binding.linky.internal.config.LinkyBridgeWebConfiguration;
 import org.openhab.binding.linky.internal.config.LinkyThingRemoteConfiguration;
 import org.openhab.binding.linky.internal.constants.LinkyBindingConstants;
-import org.openhab.binding.linky.internal.dto.Alimentation;
 import org.openhab.binding.linky.internal.dto.AuthData;
 import org.openhab.binding.linky.internal.dto.AuthResult;
 import org.openhab.binding.linky.internal.dto.ConsumptionReport;
 import org.openhab.binding.linky.internal.dto.Contact;
 import org.openhab.binding.linky.internal.dto.Contract;
-import org.openhab.binding.linky.internal.dto.ContractSynthese;
-import org.openhab.binding.linky.internal.dto.GeneralData;
 import org.openhab.binding.linky.internal.dto.Identity;
 import org.openhab.binding.linky.internal.dto.MeterReading;
 import org.openhab.binding.linky.internal.dto.PrmDetail;
@@ -58,7 +56,6 @@ import org.openhab.binding.linky.internal.dto.ResponseContract;
 import org.openhab.binding.linky.internal.dto.ResponseIdentity;
 import org.openhab.binding.linky.internal.dto.ResponseMeter;
 import org.openhab.binding.linky.internal.dto.ResponseTempo;
-import org.openhab.binding.linky.internal.dto.ServiceSoucrits;
 import org.openhab.binding.linky.internal.dto.UsagePoint;
 import org.openhab.binding.linky.internal.dto.UserInfo;
 import org.openhab.binding.linky.internal.handler.BridgeRemoteApiHandler;
@@ -71,6 +68,8 @@ import org.openhab.core.auth.client.oauth2.OAuthClientService;
 import org.openhab.core.auth.client.oauth2.OAuthException;
 import org.openhab.core.auth.client.oauth2.OAuthFactory;
 import org.openhab.core.auth.client.oauth2.OAuthResponseException;
+import org.openhab.core.config.core.Configuration;
+import org.openhab.core.thing.Thing;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
@@ -480,23 +479,26 @@ public class EnedisHttpApi {
     }
 
     public Contract getContract(ThingLinkyRemoteHandler handler, String prmId) throws LinkyException {
+        ResponseContract contractResponse = getData(handler, apiConfig.contractUrl.formatted(prmId),
+                ResponseContract.class);
+        return contractResponse.customer.usagePoint[0].contracts;
 
-        String body = "{ \"comptage\": false,  \"autorisationId\" : 11 }";
-        ServiceSoucrits serviceSouscrits = getData(handler, apiConfig.subscribedServiceUrl, ServiceSoucrits.class,
-                body);
+        // String body = "{ \"comptage\": false, \"autorisationId\" : 11 }";
+        // ServiceSoucrits serviceSouscrits = getData(handler, apiConfig.subscribedServiceUrl, ServiceSoucrits.class,
+        // body);
 
-        ResponseContract[] contractResponse = getData(handler, apiConfig.contractUrl.formatted(prmId),
-                ResponseContract[].class);
+        // ResponseContract[] contractResponse = getData(handler, apiConfig.contractUrl.formatted(prmId),
+        // ResponseContract[].class);
 
-        String addressUrl = apiConfig.adressUrl.formatted(prmId);
-        GeneralData generalData = getData(handler, addressUrl, GeneralData.class);
-
-        ContractSynthese contractSynthese = getData(handler, apiConfig.contractSyntheseUrl.formatted(prmId),
-                ContractSynthese.class);
-
-        Alimentation alimentation = getData(handler, apiConfig.alimentationUrl.formatted(prmId), Alimentation.class);
-
-        return new Contract();
+        // String addressUrl = apiConfig.adressUrl.formatted(prmId);
+        // GeneralData generalData = getData(handler, addressUrl, GeneralData.class);
+        //
+        // ContractSynthese contractSynthese = getData(handler, apiConfig.contractSyntheseUrl.formatted(prmId),
+        // ContractSynthese.class);
+        //
+        // Alimentation alimentation = getData(handler, apiConfig.alimentationUrl.formatted(prmId), Alimentation.class);
+        //
+        // return new Contract();
     }
 
     public UsagePoint getUsagePoint(ThingLinkyRemoteHandler handler, String prmId) throws LinkyException {
@@ -583,34 +585,34 @@ public class EnedisHttpApi {
         return idPersonne;
     }
 
-    // public String authorize1(String redirectUri, String reqState, String reqCode) throws LinkyException {
-    // String url = String.format(tokenUrl, clientId, reqCode);
-    // String token = getContent(url);
-    //
-    // logger.debug("token: {}", token);
-    //
-    // Collection<Thing> col = this.getThing().getThings();
-    //
-    // for (Thing thing : col) {
-    // if (LinkyBindingConstants.THING_TYPE_LINKY.equals(thing.getThingTypeUID())) {
-    // Configuration config = thing.getConfiguration();
-    // String prmId = (String) config.get("prmId");
-    //
-    // if (!prmId.equals(reqCode)) {
-    // continue;
-    // }
-    //
-    // config.put("token", token);
-    // ThingLinkyRemoteHandler handler = (ThingLinkyRemoteHandler) thing.getHandler();
-    // if (handler != null) {
-    // handler.saveConfiguration(config);
-    // }
-    // }
-    // }
-    // return token;
-    // }
-
     public String authorize(String redirectUri, String reqState, String reqCode) throws LinkyException {
+        String url = String.format(apiConfig.tokenUrl, apiConfig.clientId, reqCode);
+        String token = getContent(url);
+
+        logger.debug("token: {}", token);
+
+        Collection<Thing> col = this.linkyBridgeHandler.getThing().getThings();
+
+        for (Thing thing : col) {
+            if (LinkyBindingConstants.THING_TYPE_LINKY.equals(thing.getThingTypeUID())) {
+                Configuration config = thing.getConfiguration();
+                String prmId = (String) config.get("prmId");
+
+                if (!prmId.equals(reqCode)) {
+                    continue;
+                }
+
+                config.put("token", token);
+                ThingLinkyRemoteHandler handler = (ThingLinkyRemoteHandler) thing.getHandler();
+                if (handler != null) {
+                    handler.saveConfiguration(config);
+                }
+            }
+        }
+        return token;
+    }
+
+    public String authorize2(String redirectUri, String reqState, String reqCode) throws LinkyException {
         // Will work only in case of direct oAuth2 authentication to enedis
         // this is not the case in v1 as we go through MyElectricalData
 
@@ -660,14 +662,14 @@ public class EnedisHttpApi {
         }
     }
 
-    public String getTokenFromConfig(ThingBaseRemoteHandler handler) throws LinkyException {
+    public String getToken(ThingBaseRemoteHandler handler) throws LinkyException {
         if (handler.getLinkyConfig() instanceof LinkyThingRemoteConfiguration config) {
             return config.token;
         }
         return "";
     }
 
-    public String getToken(ThingBaseRemoteHandler handler) throws LinkyException {
+    public String getToken2(ThingBaseRemoteHandler handler) throws LinkyException {
         AccessTokenResponse accesToken = getAccessTokenResponse();
 
         // Store token is about to expire, ask for a new one.
