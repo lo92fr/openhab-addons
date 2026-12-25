@@ -30,10 +30,6 @@ public class ApiConfigEnedisWeb extends ApiConfig {
 
         tempoUrl = "https://www.myelectricaldata.fr/rte/tempo/%s/%s";
 
-        subscribedServiceUrl = "";
-        contractSyntheseUrl = "";
-        alimentationUrl = "";
-
         apiDateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         apiDateFormatYearsFirst = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         divider = 1;

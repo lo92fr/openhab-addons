@@ -79,7 +79,6 @@ public class LinkyAuthServlet extends HttpServlet {
     private final String enedisStep3;
     private final String myelectricaldataStep1;
     private final String myelectricaldataStep2;
-    private final String myelectricaldataStep3;
 
     private BridgeRemoteApiHandler apiBridgeHandler;
 
@@ -93,7 +92,6 @@ public class LinkyAuthServlet extends HttpServlet {
             this.enedisStep3 = readTemplate("enedis-step3-cb.html");
             this.myelectricaldataStep1 = readTemplate("myelectricaldata-step1.html");
             this.myelectricaldataStep2 = readTemplate("myelectricaldata-step2.html");
-            this.myelectricaldataStep3 = readTemplate("myelectricaldata-step3.html");
         } catch (IOException e) {
             throw new LinkyException("unable to initialize auth servlet", e);
         }
@@ -140,8 +138,6 @@ public class LinkyAuthServlet extends HttpServlet {
             template = myelectricaldataStep1;
         } else if (servletBaseUrl.contains("myelectricaldata-step2")) {
             template = myelectricaldataStep2;
-        } else if (servletBaseUrl.contains("myelectricaldata-step3")) {
-            template = myelectricaldataStep3;
         } else if (servletBaseUrl.contains("enedis")) {
             template = enedisStep1;
         } else if (servletBaseUrl.contains("myelectricaldata")) {
@@ -175,9 +171,20 @@ public class LinkyAuthServlet extends HttpServlet {
             }
             final String usagePointId = params.getString("usage_point_id");
             final String code = params.getString("code");
+            final String autorisation_id = params.getString("autorisation_id");
 
             replaceMap.put(KEY_PRMID, usagePointId);
-            replaceMap.put(KEY_CODE, code);
+            if ("".equals(code)) {
+                replaceMap.put(KEY_CODE, autorisation_id);
+
+                // ServiceSoucrits serviceSouscript = apiBridgeHandler.getEnedisApi()
+                // .getSubscribedService(apiBridgeHandler, autorisation_id);
+                //
+                // logger.info("ss:" + serviceSouscript);
+
+            } else {
+                replaceMap.put(KEY_CODE, code);
+            }
 
             replaceMap.put(KEY_PRMID_OPTION, optionBuffer.toString());
             replaceMap.put(KEY_REDIRECT_URI, servletBaseUrl);

@@ -29,6 +29,7 @@ public class LinkyBridgeApiConfiguration extends LinkyBridgeConfiguration {
 
     @Override
     public boolean seemsValid() {
-        return !clientId.isBlank() && !clientSecret.isBlank();
+        // return !clientId.isBlank() && !clientSecret.isBlank();
+        return true;
     }
 }

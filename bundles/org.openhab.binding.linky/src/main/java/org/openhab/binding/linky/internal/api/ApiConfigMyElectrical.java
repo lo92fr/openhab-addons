@@ -13,10 +13,10 @@ public class ApiConfigMyElectrical extends ApiConfig {
         urlEnedisAuthenticate = "";
         userInfoContractUrl = "";
 
-        contractUrl = baseUrl + "contracts/%s/cache/";
-        identityUrl = baseUrl + "identity/%s/cache/";
-        contactUrl = baseUrl + "contact/%s/cache/";
-        adressUrl = baseUrl + "addresses/%s/cache/";
+        contractUrl = baseUrl + "contracts/%s/cache";
+        identityUrl = baseUrl + "identity/%s/cache";
+        contactUrl = baseUrl + "contact/%s/cache";
+        adressUrl = baseUrl + "addresses/%s/cache";
 
         dailyConsumptionUrl = baseUrl + "daily_consumption/%s/start/%s/end/%s/cache";
         dailyIndexUrl = baseUrl + "daily_consumption/%s/start/%s/end/%s/cache";
@@ -25,10 +25,6 @@ public class ApiConfigMyElectrical extends ApiConfig {
 
         tempoUrl = baseUrl + "rte/tempo/%s/%s";
 
-        subscribedServiceUrl = "";
-        contractSyntheseUrl = "";
-        alimentationUrl = "";
-
         apiDateFormat = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         apiDateFormatYearsFirst = DateTimeFormatter.ofPattern("yyyy-MM-dd");
         divider = 1000;
@@ -36,7 +32,7 @@ public class ApiConfigMyElectrical extends ApiConfig {
         tokenUrl = accountUrl
                 + "v1/oauth2/authorize?client_id=%s&response_type=code&redirect_uri=na&user_type=na&state=na&person_id=-1&usage_points_id=%s";
 
-        authorizeUrl = "";
+        authorizeUrl = "https://mon-compte-particulier.enedis.fr/dataconnect/v1/oauth2/authorize?duration=P36M";
 
         clientId = "_h7zLaRr2INxqBI8jhDUQXsa_G4a";
 

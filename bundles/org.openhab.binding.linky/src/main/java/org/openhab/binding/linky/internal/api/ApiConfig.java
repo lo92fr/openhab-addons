@@ -22,6 +22,12 @@ public class ApiConfig {
     protected String contactUrl;
     protected String adressUrl;
 
+    protected String subscribedServiceUrl;
+    protected String situationContractUrl;
+    protected String synthContractUrl;
+    protected String generalDataUrl;
+    protected String alimentationAutoUrl;
+
     protected String userInfoContractUrl;
 
     protected String dailyConsumptionUrl;
@@ -29,10 +35,6 @@ public class ApiConfig {
     protected String loadCurveUrl;
     protected String maxPowerUrl;
     protected String tempoUrl;
-
-    protected String subscribedServiceUrl;
-    protected String contractSyntheseUrl;
-    protected String alimentationUrl;
 
     protected String urlMonCompte;
     protected String urlMonCompteParticulier;
@@ -57,9 +59,6 @@ public class ApiConfig {
         loadCurveUrl = "";
         maxPowerUrl = "";
         tempoUrl = "";
-        subscribedServiceUrl = "";
-        contractSyntheseUrl = "";
-        alimentationUrl = "";
         urlMonCompte = "";
         urlMonCompteParticulier = "";
         urlEnedisAuthenticate = "";
@@ -68,6 +67,10 @@ public class ApiConfig {
     }
 
     public void setClientId(String clientId) {
+        if (clientId == null || clientId.isEmpty()) {
+            return;
+        }
+
         this.clientId = clientId;
     }
 

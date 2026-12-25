@@ -14,7 +14,7 @@ package org.openhab.binding.linky.internal.handler;
 
 import org.eclipse.jdt.annotation.NonNullByDefault;
 import org.openhab.binding.linky.internal.api.ApiConfig;
-import org.openhab.binding.linky.internal.api.ApiConfigEnedisApi;
+import org.openhab.binding.linky.internal.api.ApiConfigEnedisNewApi;
 import org.openhab.binding.linky.internal.config.LinkyBridgeApiConfiguration;
 import org.openhab.core.auth.client.oauth2.OAuthFactory;
 import org.openhab.core.io.net.http.HttpClientFactory;
@@ -57,7 +57,7 @@ public class BridgeRemoteEnedisHandler extends BridgeRemoteApiHandler {
 
     @Override
     public ApiConfig getApiConfig() {
-        return new ApiConfigEnedisApi(getIsSandbox());
+        return new ApiConfigEnedisNewApi(getIsSandbox());
     }
 
 }
